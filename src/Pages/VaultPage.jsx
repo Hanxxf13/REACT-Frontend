@@ -5,11 +5,8 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
-// Batman Edition images (from C:\Users\hanee\OneDrive\Desktop\G-Gadgets\src\Asset)
+// Batman Edition front view image
 import batmanFront from '../Asset/01_Front_View.jpg';
-import batmanBack from '../Asset/02_Back_View.png';
-import batmanDisplay from '../Asset/04_Front_View_Display_On.png';
-import batmanBox from '../Asset/05_Box_Contents.png';
 
 const VAULT_IMAGE_OVERRIDES = {
   'ferrari-h95': laFerrari2Img,
@@ -36,6 +33,46 @@ function resolveVaultImage(item) {
     getImageSource(item.heroImage) ||
     getImageSource(item.gallery?.[0]) ||
     batmanFront
+  );
+}
+
+// Safe card image component with React-managed fallback state.
+function VaultCardImage({ src, alt, fallbackSrc }) {
+  const [currentSrc, setCurrentSrc] = useState(src);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setCurrentSrc(src);
+    setFailed(false);
+  }, [src]);
+
+  if (!currentSrc || failed) {
+    return (
+      <span
+        style={{
+          color: '#aaa',
+          fontSize: '11px',
+          letterSpacing: '2px',
+        }}
+      >
+        IMAGE UNAVAILABLE
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={currentSrc}
+      alt={alt}
+      loading="lazy"
+      onError={() => {
+        if (fallbackSrc && currentSrc !== fallbackSrc) {
+          setCurrentSrc(fallbackSrc);
+        } else {
+          setFailed(true);
+        }
+      }}
+    />
   );
 }
 
@@ -723,16 +760,10 @@ function VaultPage({
                   to={`/product-${item.id}`}
                   aria-label={`View ${item.name}`}
                 >
-                  <img
+                  <VaultCardImage
                     src={cardImage}
                     alt={`${item.name} front view`}
-                    loading="lazy"
-                    onError={(event) => {
-                      const img = event.currentTarget;
-                      if (img.dataset.fallbackApplied) return;
-                      img.dataset.fallbackApplied = 'true';
-                      img.src = batmanFront;
-                    }}
+                    fallbackSrc={batmanFront}
                   />
                 </Link>
 

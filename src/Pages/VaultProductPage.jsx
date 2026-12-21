@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { VAULT_CATALOG } from '../data/vaultCatalog';
@@ -6,7 +5,8 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
-import batmanFront from '../Asset/01_Front_View.png';
+// Batman Edition images
+import batmanFront from '../Asset/01_Front_View.jpg';
 import batmanBack from '../Asset/02_Back_View.png';
 import batmanDisplay from '../Asset/04_Front_View_Display_On.png';
 import batmanBox from '../Asset/05_Box_Contents.png';
@@ -15,6 +15,7 @@ const VAULT_IMAGE_OVERRIDES = {
   'ferrari-h95': laFerrari2Img,
   'rog-acrnm': rogG161Img,
   'rog-batman': batmanFront,
+  'rog-phone-6-batman': batmanFront,
 };
 
 const BATMAN_GALLERY = [
@@ -48,8 +49,11 @@ function getImageSource(image) {
 function resolveVaultImage(product) {
   if (!product) return '';
 
+  const id = String(product.id || '').trim().toLowerCase();
+
   return (
-    VAULT_IMAGE_OVERRIDES[product.id] ||
+    VAULT_IMAGE_OVERRIDES[id] ||
+    (id.includes('batman') ? batmanFront : '') ||
     getImageSource(product.heroImage) ||
     getImageSource(product.gallery?.[0]) ||
     ''
@@ -723,8 +727,10 @@ function VaultProductPage({
   const gallery = useMemo(() => {
     if (!product) return [];
 
+    const id = String(product.id || '').trim().toLowerCase();
+
     // Dedicated four-image gallery for ROG Batman Edition.
-    if (product.id === 'rog-batman') {
+    if (id === 'rog-batman' || id === 'rog-phone-6-batman' || id.includes('batman')) {
       return BATMAN_GALLERY;
     }
 
