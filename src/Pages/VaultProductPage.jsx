@@ -5,8 +5,8 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
-// Batman Edition images (change .jpg to .png if the file in src/Asset is .png)
-import batmanFront from '../Asset/01_Front_View.jpg';
+// Batman Edition images
+import batmanFront from '../Asset/01_Front_View.png';
 import batmanBack from '../Asset/02_Back_View.png';
 import batmanDisplay from '../Asset/04_Front_View_Display_On.png';
 import batmanBox from '../Asset/05_Box_Contents.png';
@@ -56,7 +56,7 @@ function getImageSource(image) {
 }
 
 function resolveVaultImage(product) {
-  if (!product) return '';
+  if (!product) return batmanFront;
 
   const id = String(product.id || '').trim().toLowerCase();
 
@@ -68,7 +68,7 @@ function resolveVaultImage(product) {
     VAULT_IMAGE_OVERRIDES[id] ||
     getImageSource(product.heroImage) ||
     getImageSource(product.gallery?.[0]) ||
-    ''
+    batmanFront
   );
 }
 
