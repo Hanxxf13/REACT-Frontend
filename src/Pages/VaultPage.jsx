@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { VAULT_CATALOG } from '../data/vaultCatalog';
@@ -6,8 +5,8 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
-// Batman Edition images
-import batmanFront from '../Asset/01_Front_View.png';
+// Batman Edition images (from C:\Users\hanee\OneDrive\Desktop\G-Gadgets\src\Asset)
+import batmanFront from '../Asset/01_Front_View.jpg';
 import batmanBack from '../Asset/02_Back_View.png';
 import batmanDisplay from '../Asset/04_Front_View_Display_On.png';
 import batmanBox from '../Asset/05_Box_Contents.png';
@@ -16,6 +15,7 @@ const VAULT_IMAGE_OVERRIDES = {
   'ferrari-h95': laFerrari2Img,
   'rog-acrnm': rogG161Img,
   'rog-batman': batmanFront,
+  'rog-phone-6-batman': batmanFront,
 };
 
 // Extract a usable URL from either a string or an image object.
@@ -26,13 +26,16 @@ function getImageSource(image) {
 
 // Resolve the primary product image.
 function resolveVaultImage(item) {
-  if (!item) return '';
+  if (!item) return batmanFront;
+
+  const id = String(item.id || '').trim().toLowerCase();
 
   return (
-    VAULT_IMAGE_OVERRIDES[item.id] ||
+    VAULT_IMAGE_OVERRIDES[id] ||
+    (id.includes('batman') ? batmanFront : '') ||
     getImageSource(item.heroImage) ||
     getImageSource(item.gallery?.[0]) ||
-    ''
+    batmanFront
   );
 }
 
@@ -692,8 +695,6 @@ function VaultPage({
 
           {filteredDrops.map((item) => {
             const isSaved = wishlist.includes(item.id);
-
-            // Batman gets the imported front-view image.
             const cardImage = resolveVaultImage(item);
 
             return (
@@ -722,26 +723,17 @@ function VaultPage({
                   to={`/product-${item.id}`}
                   aria-label={`View ${item.name}`}
                 >
-                  {cardImage ? (
-                    <img
-                      src={cardImage}
-                      alt={`${item.name} front view`}
-                      loading="lazy"
-                      onError={(event) => {
-                        event.currentTarget.style.display = 'none';
-                      }}
-                    />
-                  ) : (
-                    <span
-                      style={{
-                        color: '#aaa',
-                        fontSize: '11px',
-                        letterSpacing: '2px',
-                      }}
-                    >
-                      IMAGE UNAVAILABLE
-                    </span>
-                  )}
+                  <img
+                    src={cardImage}
+                    alt={`${item.name} front view`}
+                    loading="lazy"
+                    onError={(event) => {
+                      const img = event.currentTarget;
+                      if (img.dataset.fallbackApplied) return;
+                      img.dataset.fallbackApplied = 'true';
+                      img.src = batmanFront;
+                    }}
+                  />
                 </Link>
 
                 {/* PRODUCT DETAILS */}
