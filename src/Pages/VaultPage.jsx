@@ -5,7 +5,7 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
-// Batman Edition front view image
+// Batman Edition front view image (change to .png if the file in src/Asset is .png)
 import batmanFront from '../Asset/01_Front_View.jpg';
 
 const VAULT_IMAGE_OVERRIDES = {
@@ -14,6 +14,15 @@ const VAULT_IMAGE_OVERRIDES = {
   'rog-batman': batmanFront,
   'rog-phone-6-batman': batmanFront,
 };
+
+function isBatmanId(id) {
+  const normalized = String(id || '').trim().toLowerCase();
+  return (
+    normalized === 'rog-batman' ||
+    normalized === 'rog-phone-6-batman' ||
+    normalized.includes('batman')
+  );
+}
 
 // Extract a usable URL from either a string or an image object.
 function getImageSource(image) {
@@ -27,9 +36,12 @@ function resolveVaultImage(item) {
 
   const id = String(item.id || '').trim().toLowerCase();
 
+  if (isBatmanId(id)) {
+    return batmanFront;
+  }
+
   return (
     VAULT_IMAGE_OVERRIDES[id] ||
-    (id.includes('batman') ? batmanFront : '') ||
     getImageSource(item.heroImage) ||
     getImageSource(item.gallery?.[0]) ||
     batmanFront
@@ -763,7 +775,7 @@ function VaultPage({
                   <VaultCardImage
                     src={cardImage}
                     alt={`${item.name} front view`}
-                    fallbackSrc={batmanFront}
+                    fallbackSrc={rogG161Img}
                   />
                 </Link>
 

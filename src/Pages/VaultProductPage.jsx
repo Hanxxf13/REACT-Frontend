@@ -5,7 +5,7 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
-// Batman Edition images
+// Batman Edition images (change .jpg to .png if the file in src/Asset is .png)
 import batmanFront from '../Asset/01_Front_View.jpg';
 import batmanBack from '../Asset/02_Back_View.png';
 import batmanDisplay from '../Asset/04_Front_View_Display_On.png';
@@ -41,6 +41,15 @@ const BATMAN_GALLERY = [
   },
 ];
 
+function isBatmanId(id) {
+  const normalized = String(id || '').trim().toLowerCase();
+  return (
+    normalized === 'rog-batman' ||
+    normalized === 'rog-phone-6-batman' ||
+    normalized.includes('batman')
+  );
+}
+
 function getImageSource(image) {
   if (typeof image === 'string') return image;
   return image?.src || '';
@@ -51,9 +60,12 @@ function resolveVaultImage(product) {
 
   const id = String(product.id || '').trim().toLowerCase();
 
+  if (isBatmanId(id)) {
+    return batmanFront;
+  }
+
   return (
     VAULT_IMAGE_OVERRIDES[id] ||
-    (id.includes('batman') ? batmanFront : '') ||
     getImageSource(product.heroImage) ||
     getImageSource(product.gallery?.[0]) ||
     ''
@@ -730,7 +742,7 @@ function VaultProductPage({
     const id = String(product.id || '').trim().toLowerCase();
 
     // Dedicated four-image gallery for ROG Batman Edition.
-    if (id === 'rog-batman' || id === 'rog-phone-6-batman' || id.includes('batman')) {
+    if (isBatmanId(id)) {
       return BATMAN_GALLERY;
     }
 
