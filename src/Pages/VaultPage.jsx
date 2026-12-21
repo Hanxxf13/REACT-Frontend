@@ -6,11 +6,8 @@ import rogG161Img from '../Asset/rog-g16-1.png';
 
 const VAULT_IMAGE_OVERRIDES = {
   'ferrari-h95': laFerrari2Img,
+  'rog-acrnm': rogG161Img,
 };
-
-function resolveVaultImage(item) {
-  return VAULT_IMAGE_OVERRIDES[item.id] || item.heroImage;
-}
 
 const VAULT_FILTERS = [
   { id: 'all', label: 'All 12 Drops' },
@@ -31,334 +28,12 @@ const VAULT_FILTERS = [
   },
 ];
 
-const vaultCss = `
-  .gla-root {
-    min-height: 100vh;
-    background-color: #08080b;
-    background-image:
-      radial-gradient(ellipse 65% 40% at 15% 10%, rgba(184, 230, 0, 0.12), transparent 55%),
-      radial-gradient(ellipse 60% 42% at 85% 18%, rgba(255, 90, 0, 0.14), transparent 55%),
-      radial-gradient(ellipse 70% 45% at 50% 85%, rgba(0, 162, 255, 0.12), transparent 60%),
-      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-    color: #f3f1f6;
-  }
-  .gla-header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: rgba(9, 9, 12, 0.88);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .gla-switch {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    padding: 7px 12px;
-    background: #100d17;
-    border-bottom: 1px solid #282236;
-  }
-  .gla-switch a {
-    padding: 8px 24px;
-    border: 1px solid #453c59;
-    border-radius: 5px 5px 0 0;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    color: #cfc7de;
-    transition: 0.25s;
-  }
-  .gla-switch a:hover {
-    color: #fff;
-    border-color: #b8e600;
-  }
-  .gla-switch a.on {
-    color: #0b0910;
-    border-color: #ffd166;
-    background: linear-gradient(110deg, #b8e600, #ffd166, #00d2ff);
-    font-weight: 700;
-  }
-  .gla-bar {
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .gla-brand {
-    font: 700 26px "Chakra Petch", Inter, sans-serif;
-    letter-spacing: 6px;
-    background: linear-gradient(90deg, #b8e600, #fff 50%, #ff7a00);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .gla-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 22px;
-    font-size: 11px;
-    letter-spacing: 2.4px;
-    text-transform: uppercase;
-    color: #c5bed4;
-  }
-  .gla-nav a:hover {
-    color: #fff;
-  }
-  .gla-hero {
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: 58px 24px 54px;
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 40px;
-    align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  }
-  .gla-code {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 12px;
-    border: 1px solid rgba(184, 230, 0, 0.45);
-    background: rgba(184, 230, 0, 0.09);
-    color: #d9f99d;
-    font-family: "Chakra Petch", monospace;
-    font-size: 11px;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-  }
-  .gla-hero h1 {
-    font-family: "Chakra Petch", Inter, sans-serif;
-    font-weight: 700;
-    font-size: clamp(38px, 6vw, 68px);
-    line-height: 1.02;
-    letter-spacing: -1px;
-    text-transform: uppercase;
-    margin: 0 0 14px;
-    background: linear-gradient(105deg, #b8e600, #fff 45%, #ff7a00);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .gla-hero p {
-    color: #bfb8ce;
-    max-width: 520px;
-    font-size: 15px;
-    margin-bottom: 24px;
-  }
-  .gla-hero-stage {
-    position: relative;
-    padding: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 20px;
-    background: radial-gradient(circle at 50% 45%, rgba(184, 230, 0, 0.16), rgba(14, 12, 20, 0.92) 72%);
-    display: grid;
-    place-items: center;
-  }
-  .gla-hero-stage img {
-    width: min(360px, 78vw);
-    max-height: 310px;
-    object-fit: contain;
-    filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.78));
-    animation: float 6s ease-in-out infinite;
-  }
-  .gla-cross {
-    position: absolute;
-    font-family: monospace;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.4);
-    pointer-events: none;
-  }
-  .gla-section {
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: 46px 24px 64px;
-  }
-  .gla-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 28px;
-  }
-  .gla-chips {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .gla-chip {
-    padding: 8px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.03);
-    color: #cfc8de;
-    font: 600 11px "Chakra Petch", Inter, sans-serif;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: 0.25s;
-  }
-  .gla-chip.active,
-  .gla-chip:hover {
-    background: #b8e600;
-    border-color: #b8e600;
-    color: #09090b;
-  }
-  .gla-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .gla-card {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid color-mix(in srgb, var(--ca) 35%, transparent);
-    border-radius: 16px;
-    background: linear-gradient(165deg, var(--cb1), var(--cb2));
-    overflow: hidden;
-    position: relative;
-    transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
-  }
-  .gla-card:hover {
-    transform: translateY(-6px);
-    border-color: var(--ca);
-    box-shadow: 0 24px 48px -20px color-mix(in srgb, var(--ca) 60%, transparent);
-  }
-  .gla-card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 14px;
-    font-family: "Chakra Petch", monospace;
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    border-bottom: 1px solid color-mix(in srgb, var(--ca) 22%, transparent);
-  }
-  .gla-tag {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--ca);
-    color: #09090b;
-    font-weight: 700;
-  }
-  .gla-pic {
-    aspect-ratio: 4 / 3;
-    padding: 20px;
-    display: grid;
-    place-items: center;
-    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ca) 24%, var(--cb1)), var(--cb2) 78%);
-    overflow: hidden;
-  }
-  .gla-pic img {
-    width: 100%;
-    height: 100%;
-    max-height: 210px;
-    object-fit: contain;
-    filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.72));
-    transition: transform 0.55s;
-  }
-  .gla-pic img.ed {
-    object-fit: cover;
-    border-radius: 10px;
-  }
-  .gla-card:hover .gla-pic img {
-    transform: scale(1.06);
-  }
-  .gla-body {
-    padding: 16px 18px 20px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .gla-meta {
-    font-size: 11px;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--ca) 78%, #fff);
-    margin-bottom: 6px;
-  }
-  .gla-body h3 {
-    font: 700 18px "Chakra Petch", Inter, sans-serif;
-    color: #fff;
-    margin: 0 0 6px;
-  }
-  .gla-price {
-    font-size: 16px;
-    font-weight: 600;
-    color: #fff;
-    margin-bottom: 14px;
-  }
-  .gla-price s {
-    color: #9e96b0;
-    font-size: 13px;
-    margin-left: 8px;
-  }
-  .gla-acts {
-    margin-top: auto;
-    display: flex;
-    gap: 8px;
-  }
-  .gla-btn {
-    flex: 1;
-    display: inline-grid;
-    place-items: center;
-    min-height: 40px;
-    padding: 0 12px;
-    border-radius: 8px;
-    border: 1px solid var(--ca);
-    background: var(--ca);
-    color: #09090b;
-    font: 700 11px "Chakra Petch", Inter, sans-serif;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: 0.25s;
-  }
-  .gla-btn:hover {
-    filter: brightness(1.1);
-  }
-  .gla-btn.ghost {
-    flex: 0 0 auto;
-    background: rgba(255, 255, 255, 0.05);
-    color: #fff;
-    border-color: color-mix(in srgb, var(--ca) 45%, transparent);
-  }
-  .gla-btn.ghost:hover {
-    background: var(--ca);
-    color: #09090b;
-  }
-  .gla-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    text-align: center;
-    padding: 36px 18px;
-    color: #9b92b0;
-    font-size: 12px;
-  }
-  @media (max-width: 920px) {
-    .gla-hero {
-      grid-template-columns: 1fr;
-    }
-    .gla-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 580px) {
-    .gla-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-`;
+function resolveVaultImage(item) {
+  return VAULT_IMAGE_OVERRIDES[item.id] || item.heroImage;
+}
 
 function VaultPage({
-  cartCount = 4,
+  cartCount = 0,
   wishlist = [],
   onAddToCart,
   onToggleWishlist,
@@ -372,7 +47,7 @@ function VaultPage({
   }, []);
 
   const acrnmDrop = VAULT_CATALOG.find((p) => p.id === 'rog-acrnm');
-  const heroImage = acrnmDrop?.heroImage || rogG161Img;
+  const heroImage = VAULT_IMAGE_OVERRIDES['rog-acrnm'] || acrnmDrop?.heroImage || rogG161Img;
 
   const filteredDrops = useMemo(() => {
     const filterObj = VAULT_FILTERS.find((f) => f.id === activeFilter);
@@ -391,10 +66,15 @@ function VaultPage({
     );
   }, [activeFilter, query]);
 
+  const handleImgError = (fallbackSrc) => (e) => {
+    const img = e.currentTarget;
+    if (img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = '1';
+    img.src = fallbackSrc;
+  };
+
   return (
     <div className="gla-root">
-      <style>{vaultCss}</style>
-
       <header className="gla-header">
         <div className="gla-switch">
           <Link to="/">G</Link>
@@ -453,7 +133,11 @@ function VaultPage({
           <span className="gla-cross" style={{ bottom: 14, right: 16 }}>
             VAULT AUTHENTICATED +
           </span>
-          <img src={heroImage} alt="ROG Flow Z13-ACRNM RMT02" />
+          <img
+            src={heroImage}
+            alt="ROG Flow Z13-ACRNM RMT02"
+            onError={handleImgError(rogG161Img)}
+          />
         </div>
       </section>
 
@@ -513,6 +197,7 @@ function VaultPage({
                     src={cardImage}
                     alt={item.name}
                     loading="lazy"
+                    onError={handleImgError(rogG161Img)}
                   />
                 </Link>
 

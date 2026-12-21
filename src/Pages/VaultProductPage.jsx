@@ -10,6 +10,7 @@ const VAULT_FALLBACK_IMAGES = {
 };
 
 function VaultProductPage({
+  productId: productIdProp,
   cartCount = 0,
   wishlist = [],
   compareIds = [],
@@ -18,11 +19,11 @@ function VaultProductPage({
   onToggleCompare,
 }) {
   const { slug } = useParams();
-  const productId = (slug || '').replace(/^product-/, '');
+  const resolvedId = productIdProp || (slug || '').replace(/^product-/, '');
 
   const product = useMemo(
-    () => VAULT_CATALOG.find((p) => p.id === productId) || VAULT_CATALOG[0],
-    [productId]
+    () => VAULT_CATALOG.find((p) => p.id === resolvedId) || VAULT_CATALOG[0],
+    [resolvedId]
   );
 
   const gallery = useMemo(() => {
@@ -41,6 +42,13 @@ function VaultProductPage({
       document.title = `${product.name} | G L-A Vault`;
     }
   }, [gallery, product]);
+
+  const handleImgError = (e) => {
+    const img = e.currentTarget;
+    if (img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = '1';
+    img.src = VAULT_FALLBACK_IMAGES[product?.id] || rogG161Img;
+  };
 
   if (!product) {
     return (
@@ -79,6 +87,7 @@ function VaultProductPage({
                 src={displayImage}
                 alt={product.name}
                 style={{ maxWidth: '100%', maxHeight: '320px', objectFit: 'contain' }}
+                onError={handleImgError}
               />
             </div>
 
@@ -99,6 +108,7 @@ function VaultProductPage({
                       src={src}
                       alt={`${product.name} view ${idx + 1}`}
                       style={{ width: '56px', height: '56px', objectFit: 'contain' }}
+                      onError={handleImgError}
                     />
                   </button>
                 ))}
