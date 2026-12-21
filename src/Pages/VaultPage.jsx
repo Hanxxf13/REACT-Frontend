@@ -8,11 +8,22 @@ import rogG161Img from '../Asset/rog-g16-1.png';
 // Batman Edition front view image (change to .png if the file in src/Asset is .png)
 import batmanFront from '../Asset/01_Front_View.jpg';
 
+const batmanAssetMap =
+  typeof import.meta !== 'undefined' && typeof import.meta.glob === 'function'
+    ? import.meta.glob('../Asset/01_Front_View.*', {
+        eager: true,
+        import: 'default',
+      })
+    : {};
+
+const RESOLVED_BATMAN_FRONT =
+  Object.values(batmanAssetMap)[0] || batmanFront || rogG161Img;
+
 const VAULT_IMAGE_OVERRIDES = {
   'ferrari-h95': laFerrari2Img,
   'rog-acrnm': rogG161Img,
-  'rog-batman': batmanFront,
-  'rog-phone-6-batman': batmanFront,
+  'rog-batman': RESOLVED_BATMAN_FRONT,
+  'rog-phone-6-batman': RESOLVED_BATMAN_FRONT,
 };
 
 function isBatmanId(id) {
@@ -32,19 +43,19 @@ function getImageSource(image) {
 
 // Resolve the primary product image.
 function resolveVaultImage(item) {
-  if (!item) return batmanFront;
+  if (!item) return RESOLVED_BATMAN_FRONT;
 
   const id = String(item.id || '').trim().toLowerCase();
 
   if (isBatmanId(id)) {
-    return batmanFront;
+    return RESOLVED_BATMAN_FRONT;
   }
 
   return (
     VAULT_IMAGE_OVERRIDES[id] ||
     getImageSource(item.heroImage) ||
     getImageSource(item.gallery?.[0]) ||
-    batmanFront
+    RESOLVED_BATMAN_FRONT
   );
 }
 
