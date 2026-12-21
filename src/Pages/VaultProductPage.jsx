@@ -6,10 +6,39 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
+import batmanFront from '../Asset/01_Front_View.png';
+import batmanBack from '../Asset/02_Back_View.png';
+import batmanDisplay from '../Asset/04_Front_View_Display_On.png';
+import batmanBox from '../Asset/05_Box_Contents.png';
+
 const VAULT_IMAGE_OVERRIDES = {
   'ferrari-h95': laFerrari2Img,
   'rog-acrnm': rogG161Img,
+  'rog-batman': batmanFront,
 };
+
+const BATMAN_GALLERY = [
+  {
+    src: batmanFront,
+    label: 'Front View',
+    editorial: false,
+  },
+  {
+    src: batmanBack,
+    label: 'Back View',
+    editorial: false,
+  },
+  {
+    src: batmanDisplay,
+    label: 'Display On',
+    editorial: false,
+  },
+  {
+    src: batmanBox,
+    label: 'Box Contents',
+    editorial: false,
+  },
+];
 
 function getImageSource(image) {
   if (typeof image === 'string') return image;
@@ -189,6 +218,7 @@ const productCss = `
     color: #ddd;
     font: 10px monospace;
     letter-spacing: 1.5px;
+    z-index: 2;
   }
 
   .vpd-image-number {
@@ -201,12 +231,17 @@ const productCss = `
 
   .vpd-thumbnails {
     display: grid;
-    grid-template-columns: repeat(5,minmax(0,1fr));
+    grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 10px;
     margin-top: 14px;
   }
 
+  .vpd-thumb-wrap {
+    min-width: 0;
+  }
+
   .vpd-thumb {
+    width: 100%;
     aspect-ratio: 1;
     min-width: 0;
     padding: 7px;
@@ -661,7 +696,6 @@ function VaultProductPage({
 }) {
   const params = useParams();
 
-  // Supports routes such as /product-rog-acrnm and /product/:id.
   const routeId =
     params.productId ||
     params.id ||
@@ -680,13 +714,21 @@ function VaultProductPage({
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
     if (product) {
       document.title = `${product.name} | G L-A Vault`;
     }
   }, [product]);
 
+  // PRODUCT GALLERY
+  // Each gallery entry is converted into an image object with a usable src.
   const gallery = useMemo(() => {
     if (!product) return [];
+
+    // Dedicated four-image gallery for ROG Batman Edition.
+    if (product.id === 'rog-batman') {
+      return BATMAN_GALLERY;
+    }
 
     const primary = resolveVaultImage(product);
 
@@ -719,7 +761,6 @@ function VaultProductPage({
       ...extraImages,
     ];
 
-    // Remove duplicate image URLs.
     return combined.filter(
       (image, index, self) =>
         self.findIndex((other) => other.src === image.src) === index
@@ -744,12 +785,8 @@ function VaultProductPage({
 
         <div className="vpd-not-found">
           <h1>Product Not Found</h1>
-          <p>
-            This Vault product could not be found.
-          </p>
-          <Link to="/L-A">
-            Return to Collector Vault
-          </Link>
+          <p>This Vault product could not be found.</p>
+          <Link to="/L-A">Return to Collector Vault</Link>
         </div>
       </div>
     );
@@ -785,9 +822,7 @@ function VaultProductPage({
       <header className="vpd-header">
         <div className="vpd-switch">
           <Link to="/">G</Link>
-          <Link className="active" to="/L-A">
-            G L-A
-          </Link>
+          <Link className="active" to="/L-A">G L-A</Link>
         </div>
 
         <div className="vpd-nav">
@@ -814,6 +849,7 @@ function VaultProductPage({
 
       <main className="vpd-main">
         <div className="vpd-product-grid">
+
           {/* PRODUCT IMAGE GALLERY */}
           <section className="vpd-gallery">
             <div className="vpd-main-image">
@@ -843,39 +879,36 @@ function VaultProductPage({
             {gallery.length > 0 && (
               <div className="vpd-thumbnails">
                 {gallery.map((image, index) => (
-                  <button
-                    type="button"
+                  <div
+                    className="vpd-thumb-wrap"
                     key={`${image.src}-${index}`}
-                    className={`vpd-thumb ${
-                      selectedIndex === index ? 'active' : ''
-                    }`}
-                    onClick={() => {
-                      setSelectedIndex(index);
-                      setImageFailed(false);
-                    }}
-                    aria-label={`View ${image.label}`}
-                    aria-pressed={selectedIndex === index}
                   >
-                    <img
-                      src={image.src}
-                      alt={image.label}
-                      onError={(event) => {
-                        event.currentTarget.style.opacity = '0.2';
+                    <button
+                      type="button"
+                      className={`vpd-thumb ${
+                        selectedIndex === index ? 'active' : ''
+                      }`}
+                      onClick={() => {
+                        setSelectedIndex(index);
+                        setImageFailed(false);
                       }}
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
+                      aria-label={`View ${image.label}`}
+                      aria-pressed={selectedIndex === index}
+                    >
+                      <img
+                        src={image.src}
+                        alt={`${product.name} - ${image.label}`}
+                        onError={(event) => {
+                          event.currentTarget.style.opacity = '0.2';
+                        }}
+                      />
+                    </button>
 
-            {gallery.length > 0 && (
-              <div className="vpd-thumbnails">
-                {selectedImage && (
-                  <div className="vpd-thumb-label">
-                    {selectedImage.label}
-                    {selectedImage.editorial ? ' · EDITORIAL' : ''}
+                    <div className="vpd-thumb-label">
+                      {image.label}
+                    </div>
                   </div>
-                )}
+                ))}
               </div>
             )}
           </section>
@@ -950,12 +983,16 @@ function VaultProductPage({
             <div className="vpd-serial">
               <div className="vpd-serial-card">
                 <small>COLLECTOR EDITION</small>
-                <strong>{product.dropTag || 'Limited Edition'}</strong>
+                <strong>
+                  {product.dropTag || 'Limited Edition'}
+                </strong>
               </div>
 
               <div className="vpd-serial-card">
                 <small>PRODUCT CATEGORY</small>
-                <strong>{product.category || 'Collector Tech'}</strong>
+                <strong>
+                  {product.category || 'Collector Tech'}
+                </strong>
               </div>
             </div>
           </section>
@@ -1061,6 +1098,7 @@ function VaultProductPage({
           </div>
         </section>
 
+        {/* BACK TO VAULT */}
         <section className="vpd-section">
           <div className="vpd-section-heading">
             <small>CONTINUE EXPLORING // 05</small>
