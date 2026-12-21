@@ -5,12 +5,12 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
-// Batman Edition front view image (change to .png if the file in src/Asset is .png)
-import batmanFront from '../Asset/01_Front_View.jpg';
+// Batman Edition front view image
+import batmanFront from '../Asset/01_Front_View.png';
 
 const batmanAssetMap =
   typeof import.meta !== 'undefined' && typeof import.meta.glob === 'function'
-    ? import.meta.glob('../Asset/01_Front_View.*', {
+    ? import.meta.glob('../Asset/01_Front_View.png', {
         eager: true,
         import: 'default',
       })
