@@ -218,7 +218,6 @@ const productCss = `
     color: #ddd;
     font: 10px monospace;
     letter-spacing: 1.5px;
-    z-index: 2;
   }
 
   .vpd-image-number {
@@ -236,7 +235,7 @@ const productCss = `
     margin-top: 14px;
   }
 
-  .vpd-thumb-wrap {
+  .vpd-thumb-wrapper {
     min-width: 0;
   }
 
@@ -720,8 +719,7 @@ function VaultProductPage({
     }
   }, [product]);
 
-  // PRODUCT GALLERY
-  // Each gallery entry is converted into an image object with a usable src.
+  // PRODUCT IMAGE GALLERY
   const gallery = useMemo(() => {
     if (!product) return [];
 
@@ -761,6 +759,7 @@ function VaultProductPage({
       ...extraImages,
     ];
 
+    // Remove duplicate image URLs.
     return combined.filter(
       (image, index, self) =>
         self.findIndex((other) => other.src === image.src) === index
@@ -786,7 +785,9 @@ function VaultProductPage({
         <div className="vpd-not-found">
           <h1>Product Not Found</h1>
           <p>This Vault product could not be found.</p>
-          <Link to="/L-A">Return to Collector Vault</Link>
+          <Link to="/L-A">
+            Return to Collector Vault
+          </Link>
         </div>
       </div>
     );
@@ -801,7 +802,7 @@ function VaultProductPage({
       name: product.name,
       price: product.price,
       oldPrice: product.oldPrice,
-      image: resolveVaultImage(product),
+      image: selectedImage?.src || resolveVaultImage(product),
       meta: product.colorway,
     });
   };
@@ -822,7 +823,9 @@ function VaultProductPage({
       <header className="vpd-header">
         <div className="vpd-switch">
           <Link to="/">G</Link>
-          <Link className="active" to="/L-A">G L-A</Link>
+          <Link className="active" to="/L-A">
+            G L-A
+          </Link>
         </div>
 
         <div className="vpd-nav">
@@ -876,11 +879,12 @@ function VaultProductPage({
               </div>
             </div>
 
+            {/* SELECTABLE IMAGE THUMBNAILS */}
             {gallery.length > 0 && (
               <div className="vpd-thumbnails">
                 {gallery.map((image, index) => (
                   <div
-                    className="vpd-thumb-wrap"
+                    className="vpd-thumb-wrapper"
                     key={`${image.src}-${index}`}
                   >
                     <button
@@ -906,6 +910,7 @@ function VaultProductPage({
 
                     <div className="vpd-thumb-label">
                       {image.label}
+                      {image.editorial ? ' · EDITORIAL' : ''}
                     </div>
                   </div>
                 ))}
