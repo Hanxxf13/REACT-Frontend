@@ -6,24 +6,32 @@ import { VAULT_CATALOG } from '../data/vaultCatalog';
 import laFerrari2Img from '../Asset/la-ferrari-2.png';
 import rogG161Img from '../Asset/rog-g16-1.png';
 
+// Batman Edition images
+import batmanFront from '../Asset/01_Front_View.png';
+import batmanBack from '../Asset/02_Back_View.png';
+import batmanDisplay from '../Asset/04_Front_View_Display_On.png';
+import batmanBox from '../Asset/05_Box_Contents.png';
+
 const VAULT_IMAGE_OVERRIDES = {
   'ferrari-h95': laFerrari2Img,
   'rog-acrnm': rogG161Img,
+  'rog-batman': batmanFront,
 };
 
-// Handles both string gallery entries and object gallery entries.
-export function getVaultImage(image) {
+// Extract a usable URL from either a string or an image object.
+function getImageSource(image) {
   if (typeof image === 'string') return image;
   return image?.src || '';
 }
 
-export function resolveVaultImage(item) {
+// Resolve the primary product image.
+function resolveVaultImage(item) {
   if (!item) return '';
 
   return (
     VAULT_IMAGE_OVERRIDES[item.id] ||
-    getVaultImage(item.heroImage) ||
-    getVaultImage(item.gallery?.[0]) ||
+    getImageSource(item.heroImage) ||
+    getImageSource(item.gallery?.[0]) ||
     ''
   );
 }
@@ -67,26 +75,22 @@ const vaultCss = `
     min-height: 100vh;
     background-color: #08080b;
     background-image:
-      radial-gradient(ellipse 65% 40% at 15% 10%, rgba(184,230,0,.12), transparent 55%),
-      radial-gradient(ellipse 60% 42% at 85% 18%, rgba(255,90,0,.14), transparent 55%),
-      radial-gradient(ellipse 70% 45% at 50% 85%, rgba(0,162,255,.12), transparent 60%),
-      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      radial-gradient(ellipse 65% 40% at 15% 10%, rgba(184, 230, 0, 0.12), transparent 55%),
+      radial-gradient(ellipse 60% 42% at 85% 18%, rgba(255, 90, 0, 0.14), transparent 55%),
+      radial-gradient(ellipse 70% 45% at 50% 85%, rgba(0, 162, 255, 0.12), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
     color: #f3f1f6;
-  }
-
-  .gla-root * {
-    box-sizing: border-box;
   }
 
   .gla-header {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(9,9,12,.9);
+    background: rgba(9, 9, 12, 0.88);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255,255,255,.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .gla-switch {
@@ -106,6 +110,7 @@ const vaultCss = `
     font-weight: 600;
     letter-spacing: 2px;
     color: #cfc7de;
+    transition: 0.25s;
     text-decoration: none;
   }
 
@@ -117,7 +122,8 @@ const vaultCss = `
   .gla-switch a.on {
     color: #0b0910;
     border-color: #ffd166;
-    background: linear-gradient(110deg,#b8e600,#ffd166,#00d2ff);
+    background: linear-gradient(110deg, #b8e600, #ffd166, #00d2ff);
+    font-weight: 700;
   }
 
   .gla-bar {
@@ -134,7 +140,7 @@ const vaultCss = `
   .gla-brand {
     font: 700 26px "Chakra Petch", Inter, sans-serif;
     letter-spacing: 6px;
-    background: linear-gradient(90deg,#b8e600,#fff 50%,#ff7a00);
+    background: linear-gradient(90deg, #b8e600, #fff 50%, #ff7a00);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -146,12 +152,13 @@ const vaultCss = `
     flex-wrap: wrap;
     gap: 22px;
     font-size: 11px;
-    letter-spacing: 2px;
+    letter-spacing: 2.4px;
     text-transform: uppercase;
+    color: #c5bed4;
   }
 
   .gla-nav a {
-    color: #c5bed4;
+    color: inherit;
     text-decoration: none;
   }
 
@@ -164,10 +171,10 @@ const vaultCss = `
     margin: 0 auto;
     padding: 58px 24px 54px;
     display: grid;
-    grid-template-columns: 1.05fr .95fr;
+    grid-template-columns: 1.05fr 0.95fr;
     gap: 40px;
     align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,.09);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   }
 
   .gla-code {
@@ -175,22 +182,25 @@ const vaultCss = `
     align-items: center;
     gap: 10px;
     padding: 5px 12px;
-    border: 1px solid rgba(184,230,0,.45);
-    background: rgba(184,230,0,.09);
+    border: 1px solid rgba(184, 230, 0, 0.45);
+    background: rgba(184, 230, 0, 0.09);
     color: #d9f99d;
-    font-family: monospace;
+    font-family: "Chakra Petch", monospace;
     font-size: 11px;
-    letter-spacing: 2px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
     margin-bottom: 16px;
   }
 
   .gla-hero h1 {
     font-family: "Chakra Petch", Inter, sans-serif;
     font-weight: 700;
-    font-size: clamp(38px,6vw,68px);
+    font-size: clamp(38px, 6vw, 68px);
     line-height: 1.02;
+    letter-spacing: -1px;
+    text-transform: uppercase;
     margin: 0 0 14px;
-    background: linear-gradient(105deg,#b8e600,#fff 45%,#ff7a00);
+    background: linear-gradient(105deg, #b8e600, #fff 45%, #ff7a00);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -205,36 +215,33 @@ const vaultCss = `
 
   .gla-hero-stage {
     position: relative;
-    min-height: 350px;
     padding: 32px;
-    border: 1px solid rgba(255,255,255,.14);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 20px;
-    background: radial-gradient(circle at 50% 45%,rgba(184,230,0,.16),rgba(14,12,20,.92) 72%);
+    background: radial-gradient(circle at 50% 45%, rgba(184, 230, 0, 0.16), rgba(14, 12, 20, 0.92) 72%);
     display: grid;
     place-items: center;
-    overflow: hidden;
   }
 
   .gla-hero-stage img {
-    width: 100%;
-    max-width: 390px;
-    height: 310px;
+    width: min(360px, 78vw);
+    max-height: 310px;
     object-fit: contain;
-    filter: drop-shadow(0 28px 34px rgba(0,0,0,.78));
-    animation: glaFloat 6s ease-in-out infinite;
+    filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.78));
+    animation: gla-float 6s ease-in-out infinite;
+  }
+
+  @keyframes gla-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
   }
 
   .gla-cross {
     position: absolute;
     font-family: monospace;
     font-size: 12px;
-    color: rgba(255,255,255,.4);
+    color: rgba(255, 255, 255, 0.4);
     pointer-events: none;
-  }
-
-  @keyframes glaFloat {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
   }
 
   .gla-section {
@@ -260,14 +267,14 @@ const vaultCss = `
 
   .gla-chip {
     padding: 8px 16px;
-    border: 1px solid rgba(255,255,255,.18);
-    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.03);
     color: #cfc8de;
     font: 600 11px "Chakra Petch", Inter, sans-serif;
     letter-spacing: 1.4px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: .25s;
+    transition: 0.25s;
   }
 
   .gla-chip.active,
@@ -280,13 +287,13 @@ const vaultCss = `
   .gla-search {
     width: 230px;
     max-width: 100%;
-    margin: 0;
     padding: 10px 12px;
     border: 1px solid rgba(255,255,255,.2);
     border-radius: 6px;
-    background: #15131b;
-    color: #fff;
     outline: none;
+    background: #15141b;
+    color: white;
+    font-size: 13px;
   }
 
   .gla-search:focus {
@@ -295,25 +302,25 @@ const vaultCss = `
 
   .gla-grid {
     display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
 
   .gla-card {
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    border: 1px solid color-mix(in srgb,var(--ca) 35%,transparent);
+    border: 1px solid color-mix(in srgb, var(--ca) 35%, transparent);
     border-radius: 16px;
-    background: linear-gradient(165deg,var(--cb1),var(--cb2));
+    background: linear-gradient(165deg, var(--cb1), var(--cb2));
     overflow: hidden;
-    transition: transform .35s,border-color .35s,box-shadow .35s;
+    position: relative;
+    transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
   }
 
   .gla-card:hover {
     transform: translateY(-6px);
     border-color: var(--ca);
-    box-shadow: 0 24px 48px -20px color-mix(in srgb,var(--ca) 60%,transparent);
+    box-shadow: 0 24px 48px -20px color-mix(in srgb, var(--ca) 60%, transparent);
   }
 
   .gla-card-top {
@@ -321,10 +328,11 @@ const vaultCss = `
     justify-content: space-between;
     align-items: center;
     padding: 12px 14px;
-    font-family: monospace;
+    font-family: "Chakra Petch", monospace;
     font-size: 10px;
     letter-spacing: 1.5px;
-    border-bottom: 1px solid color-mix(in srgb,var(--ca) 22%,transparent);
+    text-transform: uppercase;
+    border-bottom: 1px solid color-mix(in srgb, var(--ca) 22%, transparent);
   }
 
   .gla-tag {
@@ -337,38 +345,24 @@ const vaultCss = `
 
   .gla-pic {
     aspect-ratio: 4 / 3;
-    padding: 18px;
+    padding: 20px;
     display: grid;
     place-items: center;
-    background: radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ca) 16%,var(--cb1)),var(--cb2) 78%);
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ca) 24%, var(--cb1)), var(--cb2) 78%);
     overflow: hidden;
-    text-decoration: none;
   }
 
   .gla-pic img {
-    display: block;
     width: 100%;
     height: 100%;
-    max-height: none;
+    max-height: 210px;
     object-fit: contain;
-    padding: 8px;
-    filter: drop-shadow(0 18px 22px rgba(0,0,0,.55));
-    transition: transform .45s ease;
+    filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.72));
+    transition: transform 0.55s;
   }
 
   .gla-card:hover .gla-pic img {
-    transform: scale(1.05);
-  }
-
-  .gla-image-placeholder {
-    width: 100%;
-    height: 100%;
-    min-height: 180px;
-    display: grid;
-    place-items: center;
-    color: rgba(255,255,255,.55);
-    font: 12px monospace;
-    letter-spacing: 2px;
+    transform: scale(1.06);
   }
 
   .gla-body {
@@ -381,17 +375,18 @@ const vaultCss = `
   .gla-meta {
     font-size: 11px;
     letter-spacing: 1.2px;
-    color: color-mix(in srgb,var(--ca) 78%,#fff);
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ca) 78%, #fff);
     margin-bottom: 6px;
   }
 
   .gla-body h3 {
-    font: 700 18px "Chakra Petch",Inter,sans-serif;
+    font: 700 18px "Chakra Petch", Inter, sans-serif;
     color: #fff;
     margin: 0 0 6px;
   }
 
-  .gla-body a {
+  .gla-body > a {
     text-decoration: none;
   }
 
@@ -424,11 +419,11 @@ const vaultCss = `
     border: 1px solid var(--ca);
     background: var(--ca);
     color: #09090b;
-    font: 700 11px "Chakra Petch",Inter,sans-serif;
+    font: 700 11px "Chakra Petch", Inter, sans-serif;
     letter-spacing: 1.5px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: .25s;
+    transition: 0.25s;
     text-decoration: none;
   }
 
@@ -438,9 +433,9 @@ const vaultCss = `
 
   .gla-btn.ghost {
     flex: 0 0 auto;
-    background: rgba(255,255,255,.05);
+    background: rgba(255, 255, 255, 0.05);
     color: #fff;
-    border-color: color-mix(in srgb,var(--ca) 45%,transparent);
+    border-color: color-mix(in srgb, var(--ca) 45%, transparent);
   }
 
   .gla-btn.ghost:hover {
@@ -453,12 +448,12 @@ const vaultCss = `
     padding: 50px 20px;
     text-align: center;
     color: #aaa;
-    border: 1px dashed rgba(255,255,255,.2);
+    border: 1px dashed #494454;
     border-radius: 12px;
   }
 
   .gla-footer {
-    border-top: 1px solid rgba(255,255,255,.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     text-align: center;
     padding: 36px 18px;
     color: #9b92b0;
@@ -475,17 +470,17 @@ const vaultCss = `
     }
 
     .gla-grid {
-      grid-template-columns: repeat(2,minmax(0,1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 580px) {
-    .gla-bar {
-      justify-content: center;
+    .gla-grid {
+      grid-template-columns: 1fr;
     }
 
-    .gla-brand {
-      font-size: 22px;
+    .gla-bar {
+      justify-content: center;
     }
 
     .gla-nav {
@@ -494,19 +489,11 @@ const vaultCss = `
     }
 
     .gla-hero {
-      padding: 36px 18px;
+      padding-top: 35px;
     }
 
-    .gla-section {
-      padding: 32px 16px 48px;
-    }
-
-    .gla-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .gla-acts {
-      flex-wrap: wrap;
+    .gla-search {
+      width: 100%;
     }
   }
 `;
@@ -519,7 +506,6 @@ function VaultPage({
 }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [query, setQuery] = useState('');
-  const [failedImages, setFailedImages] = useState({});
 
   useEffect(() => {
     document.title = 'G L-A | Collector Vault & Technical Showcase';
@@ -527,50 +513,40 @@ function VaultPage({
   }, []);
 
   const acrnmDrop = VAULT_CATALOG.find(
-    (product) => product.id === 'rog-acrnm'
+    (p) => p.id === 'rog-acrnm'
   );
 
-  const heroImage = resolveVaultImage(acrnmDrop) || rogG161Img;
+  const heroImage =
+    resolveVaultImage(acrnmDrop) || rogG161Img;
 
   const filteredDrops = useMemo(() => {
     const filterObj = VAULT_FILTERS.find(
-      (filter) => filter.id === activeFilter
+      (f) => f.id === activeFilter
     );
 
     const byCategory =
       !filterObj || filterObj.id === 'all'
         ? VAULT_CATALOG
-        : VAULT_CATALOG.filter((product) =>
-            filterObj.ids.includes(product.id)
+        : VAULT_CATALOG.filter(
+            (p) => filterObj.ids.includes(p.id)
           );
 
-    const search = query.trim().toLowerCase();
+    const q = query.trim().toLowerCase();
 
-    if (!search) return byCategory;
+    if (!q) return byCategory;
 
-    return byCategory.filter((product) =>
-      [
-        product.name,
-        product.brand,
-        product.colorway,
-        product.category,
-      ]
-        .filter(Boolean)
-        .some((value) => value.toLowerCase().includes(search))
+    return byCategory.filter((p) =>
+      `${p.name || ''} ${p.brand || ''} ${p.colorway || ''}`
+        .toLowerCase()
+        .includes(q)
     );
   }, [activeFilter, query]);
-
-  const handleImageError = (productId) => {
-    setFailedImages((previous) => ({
-      ...previous,
-      [productId]: true,
-    }));
-  };
 
   return (
     <div className="gla-root">
       <style>{vaultCss}</style>
 
+      {/* HEADER */}
       <header className="gla-header">
         <div className="gla-switch">
           <Link to="/">G</Link>
@@ -586,16 +562,25 @@ function VaultPage({
 
           <nav className="gla-nav" aria-label="Vault navigation">
             <a href="#vault-drops">12 Vault Drops</a>
-            <Link to="/product-rog-acrnm">ACRNM Showcase</Link>
+
+            <Link to="/product-rog-acrnm">
+              ACRNM Showcase
+            </Link>
+
             <Link to="/shop">Main G Store</Link>
+
             <Link to="/wishlist">
               Wishlist {wishlist.length > 0 ? `(${wishlist.length})` : ''}
             </Link>
-            <Link to="/cart">Cart ({cartCount})</Link>
+
+            <Link to="/cart">
+              Cart ({cartCount})
+            </Link>
           </nav>
         </div>
       </header>
 
+      {/* HERO SECTION */}
       <section className="gla-hero">
         <div>
           <div className="gla-code">
@@ -604,22 +589,30 @@ function VaultPage({
             <span>12 SERIALIZED DROPS</span>
           </div>
 
-          <h1>Collector Vault. Industrial Precision.</h1>
+          <h1>
+            Collector Vault. Industrial Precision.
+          </h1>
 
           <p>
-            Every G L-A edition features its own custom color-themed hardware
-            showcase modeled on tactical blueprint engineering—complete with
+            Every G L-A edition features its own custom
+            color-themed hardware showcase modeled on
+            tactical blueprint engineering—complete with
             CNC specs, gallery angles, and sealed collector kits.
           </p>
 
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <div
+            style={{
+              display: 'flex',
+              gap: '12px',
+              flexWrap: 'wrap',
+            }}
+          >
             <a
               className="gla-btn"
               href="#vault-drops"
               style={{
                 background: '#b8e600',
                 borderColor: '#b8e600',
-                flex: '0 0 auto',
               }}
             >
               Explore 12 Drops
@@ -628,7 +621,6 @@ function VaultPage({
             <Link
               className="gla-btn ghost"
               to="/product-rog-acrnm"
-              style={{ flex: '0 0 auto' }}
             >
               Featured: ROG Flow Z13-ACRNM
             </Link>
@@ -636,25 +628,28 @@ function VaultPage({
         </div>
 
         <div className="gla-hero-stage">
-          <span className="gla-cross" style={{ top: 14, left: 16 }}>
+          <span
+            className="gla-cross"
+            style={{ top: 14, left: 16 }}
+          >
             + RMT02 // 13.4″ CNC
           </span>
 
-          <span className="gla-cross" style={{ bottom: 14, right: 16 }}>
+          <span
+            className="gla-cross"
+            style={{ bottom: 14, right: 16 }}
+          >
             VAULT AUTHENTICATED +
           </span>
 
           <img
             src={heroImage}
             alt="ROG Flow Z13-ACRNM RMT02"
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = rogG161Img;
-            }}
           />
         </div>
       </section>
 
+      {/* VAULT PRODUCTS */}
       <section id="vault-drops" className="gla-section">
         <div className="gla-toolbar">
           <div
@@ -662,18 +657,18 @@ function VaultPage({
             role="tablist"
             aria-label="Vault categories"
           >
-            {VAULT_FILTERS.map((filter) => (
+            {VAULT_FILTERS.map((f) => (
               <button
-                key={filter.id}
+                key={f.id}
                 type="button"
                 role="tab"
-                aria-selected={activeFilter === filter.id}
+                aria-selected={activeFilter === f.id}
                 className={`gla-chip ${
-                  activeFilter === filter.id ? 'active' : ''
+                  activeFilter === f.id ? 'active' : ''
                 }`}
-                onClick={() => setActiveFilter(filter.id)}
+                onClick={() => setActiveFilter(f.id)}
               >
-                {filter.label}
+                {f.label}
               </button>
             ))}
           </div>
@@ -682,7 +677,7 @@ function VaultPage({
             className="gla-search"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search Vault drops..."
             aria-label="Search Vault drops"
           />
@@ -691,14 +686,15 @@ function VaultPage({
         <div className="gla-grid">
           {filteredDrops.length === 0 && (
             <div className="gla-empty">
-              No Vault products match your search.
+              No collector drops found. Try another search.
             </div>
           )}
 
           {filteredDrops.map((item) => {
             const isSaved = wishlist.includes(item.id);
+
+            // Batman gets the imported front-view image.
             const cardImage = resolveVaultImage(item);
-            const imageFailed = failedImages[item.id];
 
             return (
               <article
@@ -706,8 +702,8 @@ function VaultPage({
                 className="gla-card"
                 style={{
                   '--ca': item.accent || '#b8e600',
-                  '--cb1': item.bgTop || '#25202e',
-                  '--cb2': item.bgBottom || '#08080b',
+                  '--cb1': item.bgTop || '#26232c',
+                  '--cb2': item.bgBottom || '#09090d',
                 }}
               >
                 <div className="gla-card-top">
@@ -720,25 +716,35 @@ function VaultPage({
                   </span>
                 </div>
 
+                {/* PRODUCT IMAGE */}
                 <Link
                   className="gla-pic"
                   to={`/product-${item.id}`}
                   aria-label={`View ${item.name}`}
                 >
-                  {cardImage && !imageFailed ? (
+                  {cardImage ? (
                     <img
                       src={cardImage}
-                      alt={item.name}
+                      alt={`${item.name} front view`}
                       loading="lazy"
-                      onError={() => handleImageError(item.id)}
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none';
+                      }}
                     />
                   ) : (
-                    <div className="gla-image-placeholder">
+                    <span
+                      style={{
+                        color: '#aaa',
+                        fontSize: '11px',
+                        letterSpacing: '2px',
+                      }}
+                    >
                       IMAGE UNAVAILABLE
-                    </div>
+                    </span>
                   )}
                 </Link>
 
+                {/* PRODUCT DETAILS */}
                 <div className="gla-body">
                   <div className="gla-meta">
                     {item.brand}
@@ -766,6 +772,7 @@ function VaultPage({
                     )}
                   </div>
 
+                  {/* PRODUCT ACTIONS */}
                   <div className="gla-acts">
                     <Link
                       className="gla-btn"
@@ -796,8 +803,9 @@ function VaultPage({
                       type="button"
                       className="gla-btn ghost"
                       aria-label={`Toggle wishlist for ${item.name}`}
-                      aria-pressed={isSaved}
-                      onClick={() => onToggleWishlist?.(item.id)}
+                      onClick={() =>
+                        onToggleWishlist?.(item.id)
+                      }
                     >
                       {isSaved ? '♥' : '♡'}
                     </button>
@@ -809,18 +817,25 @@ function VaultPage({
         </div>
       </section>
 
+      {/* FOOTER */}
       <footer className="gla-footer">
         <div style={{ marginBottom: '10px' }}>
           <Link
             to="/gift-cards"
-            style={{ textDecoration: 'underline', marginRight: '16px' }}
+            style={{
+              textDecoration: 'underline',
+              marginRight: '16px',
+            }}
           >
             Gift Cards
           </Link>
 
           <Link
             to="/compare"
-            style={{ textDecoration: 'underline', marginRight: '16px' }}
+            style={{
+              textDecoration: 'underline',
+              marginRight: '16px',
+            }}
           >
             Compare Vault Specs
           </Link>
